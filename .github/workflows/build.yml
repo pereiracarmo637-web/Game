@@ -1,0 +1,22 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          export HOME=/root
+          mkdir -p apk exe
+          godot --headless --import || true
+          godot --headless --export-debug "Android" apk/TerraDeCubos.apk
+          godot --headless --export-release "Windows Desktop" exe/TerraDeCubos.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: APK
+          path: apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EXE
+          path: exe
