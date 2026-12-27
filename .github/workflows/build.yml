@@ -9,9 +9,17 @@ jobs:
       - run: |
           export HOME=/root
           mkdir -p apk exe
-          godot --headless --import || true
-          godot --headless --export-debug "Android" apk/TerraDeCubos.apk
-          godot --headless --export-release "Windows Desktop" exe/TerraDeCubos.exe
+          {
+            godot --headless --import
+            godot --headless --export-debug "Android" apk/TerraDeCubos.apk
+            godot --headless --export-release "Windows Desktop" exe/TerraDeCubos.exe
+          } > log.txt 2>&1 || true
+          cat log.txt
+          if [ ! -f apk/TerraDeCubos.apk ] || [ ! -f exe/TerraDeCubos.exe ]; then
+            MSG=$(grep -iE -A2 "error|fail|invalid|missing" log.txt | tail -n 25 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::$MSG"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: APK
